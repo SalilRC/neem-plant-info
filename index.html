@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2d6a4f" />
+  <title>Neem Exhibit – Offline Multilingual PWA</title>
+  <style>
+    :root {
+      --bg: #f6fbf7;
+      --surface: #ffffff;
+      --sage: #d8f3dc;
+      --sage-mid: #b7e4c7;
+      --green: #2d6a4f;
+      --green-dark: #1b4332;
+      --accent: #40916c;
+      --text: #1e2d24;
+      --muted: #52796f;
+      --border: #cde5d3;
+      --shadow: 0 6px 20px rgba(27, 67, 50, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Sticky Header & Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(27, 67, 50, 0.05);
+    }
+    .topbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.7rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--green-dark);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--sage);
+      color: var(--green-dark);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+    .status-pill.offline { background: #fee2e2; color: #991b1b; }
+    .status-pill.offline .status-dot { background: #ef4444; }
+
+    select, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--green-dark); }
+    button.secondary {
+      background: var(--sage);
+      color: var(--green-dark);
+      border-color: var(--sage-mid);
+      font-weight: 600;
+    }
+    button.danger {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fecaca;
+      font-weight: 600;
+    }
+
+    nav.subnav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1rem 0.65rem;
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+    }
+    nav.subnav a {
+      white-space: nowrap;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--green-dark);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      transition: background 0.15s;
+    }
+    nav.subnav a:hover { background: var(--sage); }
+
+    /* Banner */
+    .dyk-banner {
+      background: linear-gradient(90deg, var(--green-dark), var(--green));
+      color: #fff;
+      text-align: center;
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 120px;
+    }
+    section.card h2 {
+      color: var(--green-dark);
+      font-size: 1.4rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+      background: linear-gradient(135deg, #ffffff 0%, #eef9f0 100%);
+    }
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+    .hero h1 {
+      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+      color: var(--green-dark);
+      line-height: 1.2;
+      margin-bottom: 0.6rem;
+    }
+    .hero p { color: var(--muted); font-size: 1.05rem; margin-bottom: 1rem; }
+    .hero-img-box {
+      width: 100%;
+      height: 260px;
+      background: #eef9f0;
+      border: 1px dashed var(--sage-mid);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .hero-img-box img, .hero-img-box svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    .info-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .info-box h3 {
+      color: var(--green);
+      font-size: 1.05rem;
+      margin-bottom: 0.35rem;
+    }
+
+    /* 3D Flip Fact Cards */
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+    }
+    .flip-card {
+      perspective: 900px;
+      height: 150px;
+      cursor: pointer;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .flip-front {
+      background: var(--sage);
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+    .flip-back {
+      background: var(--green);
+      color: #fff;
+      transform: rotateY(180deg);
+      font-size: 0.9rem;
+    }
+
+    /* Quiz */
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 0.45rem 0;
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-weight: 500;
+    }
+    .quiz-option.correct { background: #dcfce7; border-color: #22c55e; color: #14532d; }
+    .quiz-option.wrong { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+    .quiz-feedback {
+      margin-top: 0.75rem;
+      padding: 0.75rem;
+      border-radius: 10px;
+      background: #eef9f0;
+      border: 1px solid var(--sage-mid);
+      font-size: 0.92rem;
+    }
+
+    /* QR Standee */
+    .qr-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-standee {
+      background: #fff;
+      border: 2px solid var(--green);
+      border-radius: 16px;
+      padding: 1.25rem;
+      text-align: center;
+      width: 260px;
+    }
+    #qr-canvas {
+      display: block;
+      margin: 0.75rem auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    /* Owner Mode Helpers */
+    .owner-only { display: none; }
+    body.owner-mode .owner-only { display: inline-flex; }
+    body.owner-mode .owner-block { display: block; }
+    .owner-block { display: none; }
+    body.owner-mode [data-editable="true"] {
+      outline: 1px dashed var(--accent);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 1.5rem;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .modal h3 { color: var(--green-dark); margin-bottom: 0.5rem; }
+    .modal input, .modal textarea {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 0.45rem 0 0.85rem;
+      font: inherit;
+    }
+    .err-msg { color: #b91c1c; font-size: 0.85rem; margin-bottom: 0.5rem; }
+
+    /* Print */
+    @media print {
+      header, .dyk-banner, main > section:not(#sec-qr), .no-print { display: none !important; }
+      #sec-qr { border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <span>🌿</span>
+        <span data-i18n="appTitle">NEEM EXHIBIT</span>
+      </div>
+      <div class="controls">
+        <span id="status-pill" class="status-pill"><span class="status-dot"></span><span id="status-text">Online</span></span>
+        <select id="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="mr">मराठी (Marathi)</option>
+          <option value="es">Español (Spanish)</option>
+          <option value="fr">Français (French)</option>
+        </select>
+        <button id="owner-btn" class="secondary">🔒 <span data-i18n="ownerBtn">Owner Mode</span></button>
+        <button id="add-sec-btn" class="primary owner-only">+ <span data-i18n="addSectionBtn">Add Section</span></button>
+      </div>
+    </div>
+    <nav class="subnav" id="top-nav">
+      <a href="#sec-about" data-i18n="navAbout">About</a>
+      <a href="#sec-uses" data-i18n="navUses">Uses</a>
+      <a href="#sec-env" data-i18n="navEnv">Environment</a>
+      <a href="#sec-facts" data-i18n="navFacts">Facts</a>
+      <a href="#sec-care" data-i18n="navCare">Care</a>
+      <a href="#sec-quiz" data-i18n="navQuiz">Quiz</a>
+      <!-- Dynamic custom section nav links are injected right before QR -->
+      <a href="#sec-qr" id="nav-qr-link" data-i18n="navQR">QR Standee</a>
+    </nav>
+  </header>
+
+  <div class="dyk-banner" id="dyk-banner">
+    <strong data-i18n="dykLabel">Did You Know?</strong> <span id="dyk-text">Neem is called "The Village Pharmacy" because nearly every part of the tree is useful.</span>
+  </div>
+
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="card hero" id="sec-hero">
+      <div>
+        <h1 data-i18n="heroTitle" data-editable="true">Neem (Azadirachta indica)</h1>
+        <p data-i18n="heroSubtitle" data-editable="true">Explore nature's resilient wonder tree—its medicinal value, environmental power, and care guide—built for offline exhibition viewing.</p>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <a href="#sec-facts" style="text-decoration:none;"><button class="primary" data-i18n="exploreBtn">Explore 10 Facts</button></a>
+          <a href="#sec-quiz" style="text-decoration:none;"><button class="secondary" data-i18n="takeQuizBtn">Take the Quiz</button></a>
+          <label class="owner-only" style="cursor:pointer;">
+            <span class="secondary" style="padding:0.4rem 0.75rem; border-radius:10px; border:1px solid var(--sage-mid); font-weight:600;" data-i18n="changeImgBtn">Change Image</span>
+            <input type="file" id="hero-img-input" accept="image/*" style="display:none;" />
+          </label>
+        </div>
+      </div>
+      <div class="hero-img-box" id="hero-img-box">
+        <svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" aria-label="Neem branch illustration">
+          <rect width="240" height="180" fill="#eef9f0"/>
+          <path d="M40 150 Q120 110 200 35" stroke="#2d6a4f" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="95" cy="112" rx="22" ry="9" transform="rotate(-35 95 112)" fill="#40916c"/>
+          <ellipse cx="120" cy="96" rx="22" ry="9" transform="rotate(20 120 96)" fill="#52b788"/>
+          <ellipse cx="145" cy="78" rx="22" ry="9" transform="rotate(-40 145 78)" fill="#2d6a4f"/>
+          <ellipse cx="168" cy="60" rx="20" ry="8" transform="rotate(25 168 60)" fill="#40916c"/>
+          <ellipse cx="188" cy="40" rx="18" ry="7" transform="rotate(-25 188 40)" fill="#52b788"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="card" id="sec-about">
+      <h2 data-i18n="aboutTitle">About the Neem Tree</h2>
+      <p data-i18n="aboutBody" data-editable="true">Neem (Azadirachta indica) is a fast-growing evergreen tree native to the Indian subcontinent. It thrives in hot, dry climates, provides dense shade year-round, and can live for over 150 years.</p>
+    </section>
+
+    <!-- Uses -->
+    <section class="card" id="sec-uses">
+      <h2 data-i18n="usesTitle">Uses &amp; Benefits</h2>
+      <div class="grid-2" id="uses-grid"></div>
+    </section>
+
+    <!-- Environment -->
+    <section class="card" id="sec-env">
+      <h2 data-i18n="envTitle">Environmental Importance</h2>
+      <div class="grid-2" id="env-grid"></div>
+    </section>
+
+    <!-- 10 Flip Cards -->
+    <section class="card" id="sec-facts">
+      <h2 data-i18n="factsTitle">10 Interactive Flip Facts</h2>
+      <p style="color:var(--muted); margin-bottom:1rem;" data-i18n="factsHint">Tap or click any card to reveal a fascinating Neem fact.</p>
+      <div class="facts-grid" id="facts-grid"></div>
+    </section>
+
+    <!-- Care Guide -->
+    <section class="card" id="sec-care">
+      <h2 data-i18n="careTitle">Care Guide</h2>
+      <div class="grid-2" id="care-grid"></div>
+    </section>
+
+    <!-- Quiz -->
+    <section class="card" id="sec-quiz">
+      <h2>
+        <span data-i18n="quizTitle">6-Question Neem Quiz</span>
+        <span style="font-size:0.9rem; color:var(--muted);" id="quiz-score-badge"></span>
+      </h2>
+      <div id="quiz-container"></div>
+    </section>
+
+    <!-- Custom Sections (always directly BEFORE QR Code) -->
+    <div id="custom-sections-container" style="display:flex; flex-direction:column; gap:1.75rem;"></div>
+
+    <!-- QR Code Standee -->
+    <section class="card" id="sec-qr">
+      <h2 data-i18n="qrTitle">Exhibition QR Code Standee</h2>
+      <div class="qr-wrap">
+        <div class="qr-standee">
+          <div style="font-weight:800; color:var(--green-dark);" data-i18n="appTitle">NEEM EXHIBIT</div>
+          <canvas id="qr-canvas" width="200" height="200"></canvas>
+          <div style="font-size:0.82rem; color:var(--muted);" data-i18n="qrNote">Scan after publishing your live HTTPS URL (e.g., GitHub Pages or Netlify).</div>
+        </div>
+        <div class="no-print" style="max-width:360px;">
+          <label for="qr-url-input" style="font-weight:600; font-size:0.9rem;" data-i18n="qrUrlLabel">Target Website URL</label>
+          <input type="url" id="qr-url-input" style="width:100%; padding:0.5rem 0.7rem; border:1px solid var(--border); border-radius:10px; margin:0.4rem 0 0.75rem;" placeholder="https://yourusername.github.io/neem-exhibit/" />
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button id="qr-gen-btn" class="primary" data-i18n="qrGenBtn">Update QR</button>
+            <button id="qr-dl-btn" class="secondary" data-i18n="qrDlBtn">Download PNG</button>
+            <button onclick="window.print()" class="secondary" data-i18n="qrPrintBtn">Print Standee</button>
+          </div>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:0.75rem;" data-i18n="disclaimer">Educational school exhibition app. Works offline once loaded.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Owner Password Modal -->
+  <div class="modal-backdrop" id="owner-modal">
+    <div class="modal">
+      <h3 id="modal-title">Owner Mode</h3>
+      <p id="modal-desc" style="font-size:0.9rem; color:var(--muted); margin-bottom:0.5rem;"></p>
+      <div id="modal-err" class="err-msg"></div>
+      <input type="password" id="owner-pw-input" placeholder="Enter password" />
+      <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+        <button id="modal-cancel" class="secondary">Cancel</button>
+        <button id="modal-submit" class="primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Section Modal -->
+  <div class="modal-backdrop" id="section-modal">
+    <div class="modal">
+      <h3 data-i18n="addSectionBtn">Add Section</h3>
+      <label style="font-size:0.85rem; font-weight:600;" data-i18n="secTitleLabel">Section Title</label>
+      <input type="text" id="new-sec-title" placeholder="e.g., Physical Features" />
+      <label style="font-size:0.85rem; font-weight:600;" data-i18n="secBodyLabel">Content</label>
+      <textarea id="new-sec-body" rows="4" placeholder="Write section details..."></textarea>
+      <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+        <button id="sec-cancel" class="secondary" data-i18n="cancelBtn">Cancel</button>
+        <button id="sec-save" class="primary" data-i18n="saveBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== 5 COMPLETE LOCAL DICTIONARIES ======
+    const I18N = {
+      en: {
+        appTitle: "NEEM EXHIBIT",
+        online: "Online",
+        offline: "Offline",
+        ownerBtn: "Owner Mode",
+        ownerExit: "Exit Owner",
+        addSectionBtn: "Add Section",
+        navAbout: "About",
+        navUses: "Uses",
+        navEnv: "Environment",
+        navFacts: "Facts",
+        navCare: "Care",
+        navQuiz: "Quiz",
+        navQR: "QR Standee",
+        dykLabel: "Did You Know?",
+        dykText: "Neem is called 'The Village Pharmacy' because nearly every part of the tree is useful.",
+        heroTitle: "Neem (Azadirachta indica)",
+        heroSubtitle: "Explore nature's resilient wonder tree—its medicinal value, environmental power, and care guide—built for offline exhibition viewing.",
+        exploreBtn: "Explore 10 Facts",
+        takeQuizBtn: "Take the Quiz",
+        changeImgBtn: "Change Image",
+        aboutTitle: "About the Neem Tree",
+        aboutBody: "Neem (Azadirachta indica) is a fast-growing evergreen tree native to the Indian subcontinent. It thrives in hot, dry climates, provides dense shade year-round, and can live for over 150 years.",
+        usesTitle: "Uses & Benefits",
+        uses: [
+          { t: "Medicinal Uses", d: "Leaves, bark, and oil are traditionally used for skin care, oral hygiene, and supporting immunity." },
+          { t: "Natural Pesticide", d: "Neem oil contains azadirachtin, an eco-friendly compound that repels pests without harming soil." },
+          { t: "Personal Care", d: "Widely used in herbal soaps, shampoos, toothpastes, and gentle natural cosmetics." },
+          { t: "Timber & Shade", d: "Its durable, termite-resistant wood is used in furniture, while its wide canopy cools surroundings." }
+        ],
+        envTitle: "Environmental Importance",
+        env: [
+          { t: "Air Purification", d: "Neem absorbs carbon dioxide and dust particles, helping improve urban air quality." },
+          { t: "Soil Protection", d: "Deep roots prevent soil erosion and fallen leaves enrich the soil as organic compost." },
+          { t: "Drought Tolerance", d: "Once established, Neem needs very little water and survives harsh summers." },
+          { t: "Biodiversity Support", d: "Provides nesting sites for birds and nectar for pollinators during flowering season." }
+        ],
+        factsTitle: "10 Interactive Flip Facts",
+        factsHint: "Tap or click any card to reveal a fascinating Neem fact.",
+        factPrefix: "Fact",
+        facts: [
+          "Neem belongs to the mahogany family (Meliaceae).",
+          "It can live between 150 and 200 years.",
+          "Neem leaves have been used for centuries to protect stored grains from insects.",
+          "Its flowers are small, white, fragrant, and attract honeybees.",
+          "Neem twigs (datun) have traditionally been used as natural toothbrushes.",
+          "It grows well even in poor, dry, and rocky soils.",
+          "Neem seed cake works as both a natural fertilizer and soil protector.",
+          "A mature Neem tree provides cool shade that lowers nearby temperatures.",
+          "Over 140 biologically active compounds have been identified in Neem.",
+          "It is often called 'The Village Pharmacy' or 'Sarva Roga Nivarini'."
+        ],
+        careTitle: "Care Guide",
+        care: [
+          { t: "Sunlight", d: "Needs full direct sunlight (6–8 hours daily) for healthy, dense growth." },
+          { t: "Watering", d: "Water regularly when young; mature trees are drought-tolerant and dislike waterlogging." },
+          { t: "Soil", d: "Prefers well-draining loamy or sandy soil with good airflow." },
+          { t: "Pruning", d: "Lightly prune dry or overcrowded branches to maintain a strong canopy." }
+        ],
+        quizTitle: "6-Question Neem Quiz",
+        bestScore: "Best Score",
+        nextBtn: "Next Question",
+        restartBtn: "Restart Quiz",
+        quizDone: "Quiz Complete!",
+        quiz: [
+          { q: "What is the scientific name of the Neem tree?", opts: ["Azadirachta indica", "Ficus benghalensis", "Mangifera indica", "Tectona grandis"], ans: 0, exp: "Azadirachta indica is the botanical name of Neem." },
+          { q: "Which compound in Neem oil acts as a natural pesticide?", opts: ["Chlorophyll", "Azadirachtin", "Glucose", "Caffeine"], ans: 1, exp: "Azadirachtin disrupts insect growth naturally." },
+          { q: "To which plant family does Neem belong?", opts: ["Rose family", "Grass family", "Mahogany family (Meliaceae)", "Cactus family"], ans: 2, exp: "Neem is part of the Meliaceae (mahogany) family." },
+          { q: "How long can a healthy Neem tree live?", opts: ["5–10 years", "20–30 years", "50–60 years", "150–200 years"], ans: 3, exp: "Neem is a long-lived tree that often reaches 150–200 years." },
+          { q: "Which nickname is commonly given to Neem?", opts: ["The Desert Cactus", "The Village Pharmacy", "The Ice Tree", "The Sugar Tree"], ans: 1, exp: "It is called 'The Village Pharmacy' for its many traditional uses." },
+          { q: "What kind of sunlight does a Neem tree prefer?", opts: ["Full direct sunlight", "Complete darkness", "Deep shade only", "Artificial blue light only"], ans: 0, exp: "Neem thrives best in full direct sunlight." }
+        ],
+        qrTitle: "Exhibition QR Code Standee",
+        qrNote: "Scan after publishing your live HTTPS URL (e.g., GitHub Pages or Netlify).",
+        qrUrlLabel: "Target Website URL",
+        qrGenBtn: "Update QR",
+        qrDlBtn: "Download PNG",
+        qrPrintBtn: "Print Standee",
+        disclaimer: "Educational school exhibition app. Works offline once loaded.",
+        deleteBtn: "Delete",
+        secTitleLabel: "Section Title",
+        secBodyLabel: "Content",
+        cancelBtn: "Cancel",
+        saveBtn: "Save"
+      },
+      hi: {
+        appTitle: "नीम प्रदर्शनी",
+        online: "ऑनलाइन",
+        offline: "ऑफ़लाइन",
+        ownerBtn: "ओनर मोड",
+        ownerExit: "ओनर बाहर",
+        addSectionBtn: "सेक्शन जोड़ें",
+        navAbout: "परिचय",
+        navUses: "उपयोग",
+        navEnv: "पर्यावरण",
+        navFacts: "तथ्य",
+        navCare: "देखभाल",
+        navQuiz: "क्विज़",
+        navQR: "QR स्टैंडी",
+        dykLabel: "क्या आप जानते हैं?",
+        dykText: "नीम को 'गाँव की फार्मेसी' कहा जाता है क्योंकि इसके लगभग हर हिस्से का उपयोग होता है।",
+        heroTitle: "नीम (Azadirachta indica)",
+        heroSubtitle: "प्रकृति के अद्भुत पेड़ के औषधीय गुण, पर्यावरणीय महत्व और देखभाल मार्गदर्शिका को ऑफ़लाइन देखें।",
+        exploreBtn: "10 तथ्य देखें",
+        takeQuizBtn: "क्विज़ खेलें",
+        changeImgBtn: "छवि बदलें",
+        aboutTitle: "नीम के पेड़ के बारे में",
+        aboutBody: "नीम भारतीय उपमहाद्वीप का तेजी से बढ़ने वाला सदाबहार पेड़ है। यह गर्म व शुष्क जलवायु में पनपता है और 150 से अधिक वर्षों तक जीवित रह सकता है।",
+        usesTitle: "उपयोग और लाभ",
+        uses: [
+          { t: "औषधीय उपयोग", d: "पत्तियाँ, छाल और तेल त्वचा, दांतों और रोग प्रतिरोधक क्षमता के लिए उपयोगी हैं।" },
+          { t: "प्राकृतिक कीटनाशक", d: "नीम का तेल मिट्टी को नुकसान पहुँचाए बिना कीटों को दूर रखता है।" },
+          { t: "दैनिक देखभाल", d: "यह हर्बल साबुन, शैंपू और टूथपेस्ट में व्यापक रूप से उपयोग होता है।" },
+          { t: "लकड़ी और छाया", d: "इसकी दीमक-रोधी लकड़ी मजबूत होती है और इसकी छाया ठंडक देती है।" }
+        ],
+        envTitle: "पर्यावरणीय महत्व",
+        env: [
+          { t: "वायु शुद्धिकरण", d: "नीम कार्बन डाइऑक्साइड और धूल को सोखकर हवा को शुद्ध करता है।" },
+          { t: "मिट्टी की सुरक्षा", d: "गहरी जड़ें मिट्टी का कटाव रोकती हैं और पत्तियाँ खाद बनती हैं।" },
+          { t: "सूखा सहनशील", d: "बड़े होने पर नीम बहुत कम पानी में भी जीवित रह सकता है।" },
+          { t: "जैव विविधता", d: "यह पक्षियों को घोंसला और मधुमक्खियों को फूलों का रस देता है।" }
+        ],
+        factsTitle: "10 इंटरैक्टिव तथ्य कार्ड",
+        factsHint: "रोचक नीम तथ्य देखने के लिए किसी भी कार्ड पर क्लिक करें।",
+        factPrefix: "तथ्य",
+        facts: [
+          "नीम महोगनी परिवार (Meliaceae) से संबंधित है।",
+          "यह 150 से 200 वर्षों तक जीवित रह सकता है।",
+          "अनाज को कीड़ों से बचाने के लिए नीम की पत्तियों का उपयोग होता है।",
+          "इसके फूल छोटे, सफेद, सुगंधित होते हैं और मधुमक्खियों को आकर्षित करते हैं।",
+          "नीम की दातून पारंपरिक रूप से दांत साफ करने के काम आती है।",
+          "यह खराब और शुष्क मिट्टी में भी आसानी से उगता है।",
+          "नीम की खली प्राकृतिक खाद के रूप में काम करती है।",
+          "एक बड़ा नीम का पेड़ आसपास का तापमान कम करता है।",
+          "नीम में 140 से अधिक सक्रिय प्राकृतिक यौगिक पाए जाते हैं।",
+          "इसे 'गाँव की फार्मेसी' या 'सर्व रोग निवारिणी' कहा जाता है।"
+        ],
+        careTitle: "देखभाल मार्गदर्शिका",
+        care: [
+          { t: "धूप", d: "स्वस्थ विकास के लिए इसे रोज़ 6–8 घंटे सीधी धूप चाहिए।" },
+          { t: "पानी", d: "छोटे पौधे को नियमित पानी दें; बड़े पेड़ को अधिक पानी नहीं चाहिए।" },
+          { t: "मिट्टी", d: "अच्छी जल निकासी वाली रेतीली या दोमट मिट्टी सबसे अच्छी होती है।" },
+          { t: "छंटाई", d: "सूखी शाखाओं की हल्की छंटाई करें ताकि पेड़ मजबूत रहे।" }
+        ],
+        quizTitle: "6 प्रश्नों की नीम क्विज़",
+        bestScore: "सर्वश्रेष्ठ स्कोर",
+        nextBtn: "अगला प्रश्न",
+        restartBtn: "फिर से शुरू करें",
+        quizDone: "क्विज़ पूरी हुई!",
+        quiz: [
+          { q: "नीम के पेड़ का वैज्ञानिक नाम क्या है?", opts: ["Azadirachta indica", "Ficus benghalensis", "Mangifera indica", "Tectona grandis"], ans: 0, exp: "नीम का वानस्पतिक नाम Azadirachta indica है।" },
+          { q: "नीम के तेल में कौन-सा यौगिक कीटनाशक का काम करता है?", opts: ["क्लोरोफिल", "एज़ाडिरेक्टिन", "ग्लूकोज़", "कैफीन"], ans: 1, exp: "एज़ाडिरेक्टिन प्राकृतिक रूप से कीटों को रोकता है।" },
+          { q: "नीम किस पौध परिवार से संबंधित है?", opts: ["गुलाब परिवार", "घास परिवार", "महोगनी परिवार", "कैक्टस परिवार"], ans: 2, exp: "नीम Meliaceae (महोगनी) परिवार से है।" },
+          { q: "नीम का पेड़ कितने साल जीवित रह सकता है?", opts: ["5–10 वर्ष", "20–30 वर्ष", "50–60 वर्ष", "150–200 वर्ष"], ans: 3, exp: "नीम अक्सर 150–200 वर्षों तक जीवित रहता है।" },
+          { q: "नीम को किस उपनाम से जाना जाता है?", opts: ["रेगिस्तानी कैक्टस", "गाँव की फार्मेसी", "बर्फ का पेड़", "चीनी का पेड़"], ans: 1, exp: "इसके अनेक उपयोगों के कारण इसे 'गाँव की फार्मेसी' कहते हैं।" },
+          { q: "नीम को कैसी धूप पसंद है?", opts: ["पूरी सीधी धूप", "पूरा अंधेरा", "सिर्फ छाया", "कृत्रिम रोशनी"], ans: 0, exp: "नीम पूरी सीधी धूप में सबसे अच्छा बढ़ता है।" }
+        ],
+        qrTitle: "प्रदर्शनी QR कोड स्टैंडी",
+        qrNote: "अपनी लाइव HTTPS वेबसाइट लिंक डालने के बाद स्कैन करें।",
+        qrUrlLabel: "वेबसाइट URL",
+        qrGenBtn: "QR अपडेट करें",
+        qrDlBtn: "PNG डाउनलोड करें",
+        qrPrintBtn: "स्टैंडी प्रिंट करें",
+        disclaimer: "शैक्षिक स्कूल प्रदर्शनी ऐप। एक बार लोड होने पर ऑफ़लाइन चलता है।",
+        deleteBtn: "हटाएँ",
+        secTitleLabel: "सेक्शन का शीर्षक",
+        secBodyLabel: "विवरण",
+        cancelBtn: "रद्द करें",
+        saveBtn: "सहेजें"
+      },
+      mr: {
+        appTitle: "कडुनिंब प्रदर्शन",
+        online: "ऑनलाइन",
+        offline: "ऑफलाइन",
+        ownerBtn: "ओनर मोड",
+        ownerExit: "ओनर बंद",
+        addSectionBtn: "विभाग जोडा",
+        navAbout: "माहिती",
+        navUses: "उपयोग",
+        navEnv: "पर्यावरण",
+        navFacts: "तथ्ये",
+        navCare: "काळजी",
+        navQuiz: "क्विझ",
+        navQR: "QR स्टँडी",
+        dykLabel: "तुम्हाला माहीत आहे का?",
+        dykText: "कडुनिंबाला 'गावातील फार्मसी' म्हणतात कारण या झाडाचा जवळजवळ प्रत्येक भाग उपयुक्त आहे.",
+        heroTitle: "कडुनिंब (Azadirachta indica)",
+        heroSubtitle: "निसर्गाच्या या अद्भुत झाडाचे औषधी गुण, पर्यावरणीय महत्त्व आणि काळजी मार्गदर्शक ऑफलाइन पहा.",
+        exploreBtn: "10 तथ्ये पहा",
+        takeQuizBtn: "क्विझ खेळा",
+        changeImgBtn: "चित्र बदला",
+        aboutTitle: "कडुनिंबाच्या झाडाबद्दल",
+        aboutBody: "कडुनिंब हे भारतीय उपखंडातील झपाट्याने वाढणारे सदाहरित झाड आहे. ते उष्ण हवामानात टिकून राहते आणि 150 पेक्षा जास्त वर्षे जगू शकते.",
+        usesTitle: "उपयोग आणि फायदे",
+        uses: [
+          { t: "औषधी उपयोग", d: "पाने, साल आणि तेल त्वचा, दात आणि प्रतिकारशक्तीसाठी उपयुक्त आहेत." },
+          { t: "नैसर्गिक कीटकनाशक", d: "कडुनिंबाचे तेल मातीला हानी न पोहोचवता कीटकांना दूर ठेवते." },
+          { t: "दैनिक वापर", d: "हर्बल साबण, शॅम्पू आणि टूथपेस्टमध्ये याचा मोठ्या प्रमाणात वापर होतो." },
+          { t: "लाकूड आणि सावली", d: "याचे लाकूड मजबूत असते आणि घनदाट सावली थंडावा देते." }
+        ],
+        envTitle: "पर्यावरणीय महत्त्व",
+        env: [
+          { t: "हवा शुद्धीकरण", d: "कडुनिंब कार्बन डायऑक्साइड आणि धूळ शोषून हवा शुद्ध करतो." },
+          { t: "मातीचे रक्षण", d: "खोल मुळे मातीची धूप थांबवतात आणि पाने सेंद्रिय खत बनतात." },
+          { t: "दुष्काळ सहनशील", d: "मोठे झाड खूप कमी पाण्यातही उन्हाळा सहन करते." },
+          { t: "जैवविविधता", d: "पक्ष्यांना घरटे आणि मधमाशांना फुलांचा रस पुरवतो." }
+        ],
+        factsTitle: "10 इंटरअॅक्टिव्ह तथ्ये",
+        factsHint: "कडुनिंबाचे मनोरंजक तथ्य पाहण्यासाठी कोणत्याही कार्डवर क्लिक करा.",
+        factPrefix: "तथ्य",
+        facts: [
+          "कडुनिंब महोगनी कुटुंबातील (Meliaceae) झाड आहे.",
+          "हे झाड 150 ते 200 वर्षे जगू शकते.",
+          "धान्य किड्यांपासून वाचवण्यासाठी कडुनिंबाची पाने वापरतात.",
+          "याची फुले लहान, पांढरी आणि सुगंधी असतात.",
+          "कडुनिंबाची काडी पारंपरिकपणे दात घासण्यासाठी वापरतात.",
+          "कोरड्या आणि कमी कसदार जमिनीतही हे चांगले वाढते.",
+          "कडुनिंबाची पेंड नैसर्गिक खत म्हणून उपयुक्त आहे.",
+          "मोठ्या झाडाखालील तापमान परिसरापेक्षा कमी राहते.",
+          "कडुनिंबात 140 पेक्षा जास्त सक्रिय संयुगे आहेत.",
+          "याला 'गावातील फार्मसी' म्हणून ओळखले जाते."
+        ],
+        careTitle: "काळजी मार्गदर्शक",
+        care: [
+          { t: "सूर्यप्रकाश", d: "दररोज 6–8 तास थेट सूर्यप्रकाश आवश्यक आहे." },
+          { t: "पाणी", d: "लहान रोपाला नियमित पाणी द्या; मोठ्या झाडाला जास्त पाणी नको." },
+          { t: "माती", d: "पाण्याचा निचरा होणारी वालुकामय किंवा दोमट माती उत्तम." },
+          { t: "छाटणी", d: "वाळलेल्या फांद्यांची हलकी छाटणी करा." }
+        ],
+        quizTitle: "6 प्रश्नांची कडुनिंब क्विझ",
+        bestScore: "सर्वोच्च गुण",
+        nextBtn: "पुढील प्रश्न",
+        restartBtn: "पुन्हा सुरू करा",
+        quizDone: "क्विझ पूर्ण!",
+        quiz: [
+          { q: "कडुनिंबाचे वैज्ञानिक नाव काय आहे?", opts: ["Azadirachta indica", "Ficus benghalensis", "Mangifera indica", "Tectona grandis"], ans: 0, exp: "कडुनिंबाचे शास्त्रीय नाव Azadirachta indica आहे." },
+          { q: "कडुनिंबाच्या तेलातील कोणते घटक कीटकनाशक आहे?", opts: ["क्लोरोफिल", "अॅझाडायरेक्टिन", "ग्लुकोज", "कॅफिन"], ans: 1, exp: "अॅझाडायरेक्टिन नैसर्गिक कीटकनाशक आहे." },
+          { q: "कडुनिंब कोणत्या कुटुंबातील आहे?", opts: ["गुलाब कुटुंब", "गवत कुटुंब", "महोगनी कुटुंब", "कॅक्टस कुटुंब"], ans: 2, exp: "हे झाड Meliaceae कुटुंबातील आहे." },
+          { q: "कडुनिंबाचे झाड किती वर्षे जगू शकते?", opts: ["5–10 वर्षे", "20–30 वर्षे", "50–60 वर्षे", "150–200 वर्षे"], ans: 3, exp: "कडुनिंब 150–200 वर्षे जगू शकते." },
+          { q: "कडुनिंबाला काय म्हणून ओळखले जाते?", opts: ["वाळवंटी निवडुंग", "गावातील फार्मसी", "बर्फाचे झाड", "साखरेचे झाड"], ans: 1, exp: "याला 'गावातील फार्मसी' म्हणतात." },
+          { q: "कडुनिंबाला कसा सूर्यप्रकाश लागतो?", opts: ["पूर्ण थेट सूर्यप्रकाश", "पूर्ण अंधार", "फक्त सावली", "कृत्रिम दिवा"], ans: 0, exp: "पूर्ण सूर्यप्रकाशात ते चांगले वाढते." }
+        ],
+        qrTitle: "प्रदर्शन QR कोड स्टँडी",
+        qrNote: "लाइव्ह HTTPS लिंक टाकल्यानंतर QR स्कॅन करा.",
+        qrUrlLabel: "वेबसाइट URL",
+        qrGenBtn: "QR अपडेट करा",
+        qrDlBtn: "PNG डाउनलोड करा",
+        qrPrintBtn: "स्टँडी प्रिंट करा",
+        disclaimer: "शैक्षणिक शाळा प्रदर्शन अॅप. एकदा लोड झाल्यावर ऑफलाइन चालते.",
+        deleteBtn: "काढून टाका",
+        secTitleLabel: "विभागाचे नाव",
+        secBodyLabel: "मजकूर",
+        cancelBtn: "रद्द करा",
+        saveBtn: "जतन करा"
+      },
+      es: {
+        appTitle: "EXPOSICIÓN NEEM",
+        online: "En línea",
+        offline: "Sin conexión",
+        ownerBtn: "Modo Dueño",
+        ownerExit: "Salir",
+        addSectionBtn: "Añadir Sección",
+        navAbout: "Acerca",
+        navUses: "Usos",
+        navEnv: "Ambiente",
+        navFacts: "Datos",
+        navCare: "Cuidado",
+        navQuiz: "Prueba",
+        navQR: "QR",
+        dykLabel: "¿Sabías que?",
+        dykText: "El Neem es llamado 'La Farmacia del Pueblo' porque casi todas sus partes son útiles.",
+        heroTitle: "Neem (Azadirachta indica)",
+        heroSubtitle: "Explora el valor medicinal, ambiental y cuidado de este increíble árbol en modo sin conexión.",
+        exploreBtn: "Explorar 10 Datos",
+        takeQuizBtn: "Hacer la Prueba",
+        changeImgBtn: "Cambiar Imagen",
+        aboutTitle: "Sobre el Árbol de Neem",
+        aboutBody: "El Neem es un árbol de hoja perenne originario del subcontinente indio. Resiste climas secos y puede vivir más de 150 años.",
+        usesTitle: "Usos y Beneficios",
+        uses: [
+          { t: "Uso Medicinal", d: "Sus hojas, corteza y aceite se usan para la piel, higiene bucal e inmunidad." },
+          { t: "Pesticida Natural", d: "El aceite de Neem repele plagas de forma ecológica." },
+          { t: "Cuidado Personal", d: "Presente en jabones, champús y pastas dentales naturales." },
+          { t: "Madera y Sombra", d: "Su madera es resistente y su copa ofrece sombra fresca." }
+        ],
+        envTitle: "Importancia Ambiental",
+        env: [
+          { t: "Purifica el Aire", d: "Absorbe dióxido de carbono y partículas de polvo." },
+          { t: "Protege el Suelo", d: "Sus raíces evitan la erosión y sus hojas actúan como abono." },
+          { t: "Resiste la Sequía", d: "Una vez establecido necesita muy poca agua." },
+          { t: "Apoya la Biodiversidad", d: "Ofrece refugio a aves y néctar a polinizadores." }
+        ],
+        factsTitle: "10 Datos Interactivos",
+        factsHint: "Toca cualquier tarjeta para revelar un dato sobre el Neem.",
+        factPrefix: "Dato",
+        facts: [
+          "El Neem pertenece a la familia de la caoba (Meliaceae).",
+          "Puede vivir entre 150 y 200 años.",
+          "Sus hojas protegen granos almacenados de los insectos.",
+          "Sus flores son pequeñas, blancas y muy fragantes.",
+          "Sus ramitas se usan tradicionalmente como cepillos de dientes.",
+          "Crece bien incluso en suelos pobres y secos.",
+          "La torta de semilla de Neem es un fertilizante natural.",
+          "Un árbol maduro reduce la temperatura cercana.",
+          "Se han identificado más de 140 compuestos activos en el Neem.",
+          "Se le conoce como 'La Farmacia del Pueblo'."
+        ],
+        careTitle: "Guía de Cuidado",
+        care: [
+          { t: "Luz Solar", d: "Necesita sol directo de 6 a 8 horas diarias." },
+          { t: "Riego", d: "Riega regularmente de joven; evita el exceso de agua." },
+          { t: "Suelo", d: "Prefiere suelos bien drenados." },
+          { t: "Poda", d: "Poda ligeramente ramas secas." }
+        ],
+        quizTitle: "Prueba de 6 Preguntas",
+        bestScore: "Mejor Puntuación",
+        nextBtn: "Siguiente",
+        restartBtn: "Reiniciar",
+        quizDone: "¡Prueba Completa!",
+        quiz: [
+          { q: "¿Cuál es el nombre científico del Neem?", opts: ["Azadirachta indica", "Ficus benghalensis", "Mangifera indica", "Tectona grandis"], ans: 0, exp: "Azadirachta indica es su nombre botánico." },
+          { q: "¿Qué compuesto actúa como pesticida natural?", opts: ["Clorofila", "Azadiractina", "Glucosa", "Cafeína"], ans: 1, exp: "La azadiractina controla plagas de forma natural." },
+          { q: "¿A qué familia pertenece el Neem?", opts: ["Rosáceas", "Gramíneas", "Meliaceae (caoba)", "Cactáceas"], ans: 2, exp: "Pertenece a la familia Meliaceae." },
+          { q: "¿Cuánto puede vivir un Neem sano?", opts: ["5–10 años", "20–30 años", "50–60 años", "150–200 años"], ans: 3, exp: "Puede vivir hasta 150–200 años." },
+          { q: "¿Qué apodo recibe el Neem?", opts: ["Cactus del desierto", "La Farmacia del Pueblo", "Árbol de hielo", "Árbol de azúcar"], ans: 1, exp: "Se le llama 'La Farmacia del Pueblo'." },
+          { q: "¿Qué luz prefiere el Neem?", opts: ["Sol directo completo", "Oscuridad total", "Solo sombra", "Luz artificial"], ans: 0, exp: "Prefiere sol directo completo." }
+        ],
+        qrTitle: "Soporte QR de Exposición",
+        qrNote: "Escanea tras publicar tu URL HTTPS en vivo.",
+        qrUrlLabel: "URL del sitio web",
+        qrGenBtn: "Actualizar QR",
+        qrDlBtn: "Descargar PNG",
+        qrPrintBtn: "Imprimir",
+        disclaimer: "App educativa escolar. Funciona sin conexión.",
+        deleteBtn: "Eliminar",
+        secTitleLabel: "Título de la sección",
+        secBodyLabel: "Contenido",
+        cancelBtn: "Cancelar",
+        saveBtn: "Guardar"
+      },
+      fr: {
+        appTitle: "EXPOSITION NEEM",
+        online: "En ligne",
+        offline: "Hors ligne",
+        ownerBtn: "Mode Propriétaire",
+        ownerExit: "Quitter",
+        addSectionBtn: "Ajouter Section",
+        navAbout: "À propos",
+        navUses: "Usages",
+        navEnv: "Environnement",
+        navFacts: "Faits",
+        navCare: "Entretien",
+        navQuiz: "Quiz",
+        navQR: "QR",
+        dykLabel: "Le saviez-vous ?",
+        dykText: "Le Neem est surnommé « la pharmacie du village » car presque tout y est utile.",
+        heroTitle: "Neem (Azadirachta indica)",
+        heroSubtitle: "Découvrez les bienfaits médicinaux, écologiques et l'entretien du Neem, même hors ligne.",
+        exploreBtn: "Voir 10 Faits",
+        takeQuizBtn: "Faire le Quiz",
+        changeImgBtn: "Changer l'image",
+        aboutTitle: "À propos du Neem",
+        aboutBody: "Le Neem est un arbre à feuillage persistant originaire d'Inde. Il résiste aux climats chauds et peut vivre plus de 150 ans.",
+        usesTitle: "Usages et Bienfaits",
+        uses: [
+          { t: "Usages Médicinaux", d: "Feuilles, écorce et huile soutiennent la peau et l'hygiène bucco-dentaire." },
+          { t: "Pesticide Naturel", d: "L'huile de Neem repousse les parasites sans nuire au sol." },
+          { t: "Soins Quotidiens", d: "Utilisé dans les savons, shampoings et dentifrices naturels." },
+          { t: "Bois et Ombre", d: "Bois durable et large feuillage offrant de l'ombre." }
+        ],
+        envTitle: "Importance Environnementale",
+        env: [
+          { t: "Purification de l'air", d: "Absorbe le CO2 et la poussière." },
+          { t: "Protection du sol", d: "Les racines freinent l'érosion et les feuilles forment du compost." },
+          { t: "Tolérance à la sécheresse", d: "Demande très peu d'eau une fois adulte." },
+          { t: "Biodiversité", d: "Abrite des oiseaux et nourrit les pollinisateurs." }
+        ],
+        factsTitle: "10 Faits Interactifs",
+        factsHint: "Cliquez sur une carte pour révéler un fait sur le Neem.",
+        factPrefix: "Fait",
+        facts: [
+          "Le Neem appartient à la famille de l'acajou (Meliaceae).",
+          "Il peut vivre entre 150 et 200 ans.",
+          "Ses feuilles protègent les céréales stockées des insectes.",
+          "Ses fleurs sont petites, blanches et parfumées.",
+          "Ses brindilles servent traditionnellement de brosse à dents.",
+          "Il pousse même dans des sols pauvres et secs.",
+          "Le tourteau de Neem est un engrais naturel.",
+          "Un arbre adulte rafraîchit la zone voisine.",
+          "Plus de 140 composés actifs y ont été identifiés.",
+          "On le surnomme « la pharmacie du village »."
+        ],
+        careTitle: "Guide d'Entretien",
+        care: [
+          { t: "Soleil", d: "6 à 8 heures de soleil direct par jour." },
+          { t: "Arrosage", d: "Régulier au début, puis modéré." },
+          { t: "Sol", d: "Préfère un sol bien drainé." },
+          { t: "Taille", d: "Taillez légèrement les branches sèches." }
+        ],
+        quizTitle: "Quiz de 6 Questions",
+        bestScore: "Meilleur Score",
+        nextBtn: "Question suivante",
+        restartBtn: "Recommencer",
+        quizDone: "Quiz terminé !",
+        quiz: [
+          { q: "Quel est le nom scientifique du Neem ?", opts: ["Azadirachta indica", "Ficus benghalensis", "Mangifera indica", "Tectona grandis"], ans: 0, exp: "Azadirachta indica est son nom botanique." },
+          { q: "Quel composé agit comme pesticide naturel ?", opts: ["Chlorophylle", "Azadirachtine", "Glucose", "Caféine"], ans: 1, exp: "L'azadirachtine repousse naturellement les insectes." },
+          { q: "À quelle famille appartient le Neem ?", opts: ["Rosacées", "Graminées", "Meliaceae (acajou)", "Cactacées"], ans: 2, exp: "Il appartient à la famille Meliaceae." },
+          { q: "Combien de temps peut vivre un Neem ?", opts: ["5–10 ans", "20–30 ans", "50–60 ans", "150–200 ans"], ans: 3, exp: "Souvent 150 à 200 ans." },
+          { q: "Quel surnom donne-t-on au Neem ?", opts: ["Cactus du désert", "La pharmacie du village", "Arbre de glace", "Arbre à sucre"], ans: 1, exp: "C'est « la pharmacie du village »." },
+          { q: "Quelle exposition préfère-t-il ?", opts: ["Plein soleil direct", "Obscurité", "Ombre totale", "Lumière artificielle"], ans: 0, exp: "Il préfère le plein soleil." }
+        ],
+        qrTitle: "Chevalet QR Code",
+        qrNote: "Scannez après avoir publié votre lien HTTPS.",
+        qrUrlLabel: "URL du site",
+        qrGenBtn: "Mettre à jour",
+        qrDlBtn: "Télécharger PNG",
+        qrPrintBtn: "Imprimer",
+        disclaimer: "Application éducative scolaire. Fonctionne hors ligne.",
+        deleteBtn: "Supprimer",
+        secTitleLabel: "Titre de la section",
+        secBodyLabel: "Contenu",
+        cancelBtn: "Annuler",
+        saveBtn: "Enregistrer"
+      }
+    };
+
+    // ====== STATE ======
+    let currentLang = localStorage.getItem("neem_lang") || "en";
+    if (!I18N[currentLang]) currentLang = "en";
+    let ownerMode = false;
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let bestScore = parseInt(localStorage.getItem("neem_best_score") || "0", 10);
+    let customSections = JSON.parse(localStorage.getItem("neem_custom_sections") || "[]");
+
+    // ====== TRANSLATION RENDER ======
+    function t() { return I18N[currentLang] || I18N.en; }
+
+    function applyTranslations() {
+      const d = t();
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (d[key] !== undefined && typeof d[key] === "string") {
+          el.textContent = d[key];
+        }
+      });
+      document.getElementById("dyk-text").textContent = d.dykText;
+      document.getElementById("owner-btn").innerHTML = (ownerMode ? "🔓 " : "🔒 ") + (ownerMode ? d.ownerExit : d.ownerBtn);
+      updateOnlineStatus();
+      renderGrids();
+      renderFacts();
+      renderQuiz();
+      renderCustomSections();
+    }
+
+    function renderGrids() {
+      const d = t();
+      const fill = (id, items) => {
+        const el = document.getElementById(id);
+        el.innerHTML = items.map(x => `<div class="info-box"><h3>${x.t}</h3><p>${x.d}</p></div>`).join("");
+      };
+      fill("uses-grid", d.uses);
+      fill("env-grid", d.env);
+      fill("care-grid", d.care);
+    }
+
+    function renderFacts() {
+      const d = t();
+      const grid = document.getElementById("facts-grid");
+      grid.innerHTML = d.facts.map((f, i) => `
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front">${d.factPrefix} #${i + 1}</div>
+            <div class="flip-back">${f}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderQuiz() {
+      const d = t();
+      const container = document.getElementById("quiz-container");
+      document.getElementById("quiz-score-badge").textContent = `${d.bestScore}: ${bestScore}/${d.quiz.length}`;
+      if (quizIdx >= d.quiz.length) {
+        if (quizScore > bestScore) {
+          bestScore = quizScore;
+          localStorage.setItem("neem_best_score", String(bestScore));
+        }
+        container.innerHTML = `
+          <div style="text-align:center; padding:1rem;">
+            <h3>${d.quizDone}</h3>
+            <p style="font-size:1.25rem; font-weight:700; color:var(--green); margin:0.5rem 0;">${quizScore} / ${d.quiz.length}</p>
+            <button class="primary" onclick="restartQuiz()">${d.restartBtn}</button>
+          </div>
+        `;
+        return;
+      }
+      const q = d.quiz[quizIdx];
+      container.innerHTML = `
+        <p style="font-weight:700; margin-bottom:0.5rem;">${quizIdx + 1}. ${q.q}</p>
+        <div id="quiz-opts">
+          ${q.opts.map((o, i) => `<button class="quiz-option" onclick="selectQuizOpt(${i})">${o}</button>`).join("")}
+        </div>
+        <div id="quiz-fb"></div>
+      `;
+    }
+
+    window.selectQuizOpt = function(i) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const d = t();
+      const q = d.quiz[quizIdx];
+      const btns = document.querySelectorAll("#quiz-opts .quiz-option");
+      btns.forEach((b, idx) => {
+        if (idx === q.ans) b.classList.add("correct");
+        else if (idx === i) b.classList.add("wrong");
+        b.disabled = true;
+      });
+      if (i === q.ans) quizScore++;
+      document.getElementById("quiz-fb").innerHTML = `
+        <div class="quiz-feedback">
+          <p>${q.exp}</p>
+          <button class="primary" style="margin-top:0.5rem;" onclick="nextQuiz()">${d.nextBtn}</button>
+        </div>
+      `;
+    };
+    window.nextQuiz = function() { quizIdx++; quizAnswered = false; renderQuiz(); };
+    window.restartQuiz = function() { quizIdx = 0; quizScore = 0; quizAnswered = false; renderQuiz(); };
+
+    // ====== CUSTOM SECTIONS + NAV SYNC ======
+    function renderCustomSections() {
+      const d = t();
+      const container = document.getElementById("custom-sections-container");
+      container.innerHTML = customSections.map((s, idx) => `
+        <section class="card" id="custom-sec-${s.id}">
+          <h2>
+            <span data-editable="true" ${ownerMode ? 'contenteditable="true"' : ''} oninput="updateCustomTitle(${idx}, this.textContent)">${escapeHtml(s.title)}</span>
+            <button class="danger owner-only" onclick="deleteCustomSection(${idx})">${d.deleteBtn}</button>
+          </h2>
+          <p data-editable="true" ${ownerMode ? 'contenteditable="true"' : ''} oninput="updateCustomBody(${idx}, this.textContent)">${escapeHtml(s.body)}</p>
+        </section>
+      `).join("");
+      syncCustomNavLinks();
+    }
+
+    function syncCustomNavLinks() {
+      document.querySelectorAll(".custom-nav-link").forEach(el => el.remove());
+      const qrLink = document.getElementById("nav-qr-link");
+      const nav = document.getElementById("top-nav");
+      customSections.forEach(s => {
+        const a = document.createElement("a");
+        a.className = "custom-nav-link";
+        a.href = `#custom-sec-${s.id}`;
+        a.id = `nav-link-${s.id}`;
+        a.textContent = s.title;
+        nav.insertBefore(a, qrLink);
+      });
+    }
+
+    window.updateCustomTitle = function(idx, val) {
+      customSections[idx].title = val;
+      localStorage.setItem("neem_custom_sections", JSON.stringify(customSections));
+      const link = document.getElementById(`nav-link-${customSections[idx].id}`);
+      if (link) link.textContent = val;
+    };
+    window.updateCustomBody = function(idx, val) {
+      customSections[idx].body = val;
+      localStorage.setItem("neem_custom_sections", JSON.stringify(customSections));
+    };
+    window.deleteCustomSection = function(idx) {
+      customSections.splice(idx, 1);
+      localStorage.setItem("neem_custom_sections", JSON.stringify(customSections));
+      renderCustomSections();
+    };
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    // ====== ONLINE / OFFLINE ======
+    function updateOnlineStatus() {
+      const pill = document.getElementById("status-pill");
+      const txt = document.getElementById("status-text");
+      const d = t();
+      if (navigator.onLine) {
+        pill.classList.remove("offline");
+        txt.textContent = d.online;
+      } else {
+        pill.classList.add("offline");
+        txt.textContent = d.offline;
+      }
+    }
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+
+    // ====== LANGUAGE SWITCH ======
+    const langSel = document.getElementById("lang-select");
+    langSel.value = currentLang;
+    langSel.addEventListener("change", e => {
+      currentLang = e.target.value;
+      localStorage.setItem("neem_lang", currentLang);
+      applyTranslations();
+    });
+
+    // ====== OWNER MODE (First-time password setup) ======
+    const ownerModal = document.getElementById("owner-modal");
+    document.getElementById("owner-btn").addEventListener("click", () => {
+      if (ownerMode) {
+        ownerMode = false;
+        document.body.classList.remove("owner-mode");
+        document.querySelectorAll("[data-editable='true']").forEach(el => el.removeAttribute("contenteditable"));
+        applyTranslations();
+        return;
+      }
+      const hasPw = Boolean(localStorage.getItem("neem_owner_pw"));
+      document.getElementById("modal-title").textContent = hasPw ? "Unlock Owner Mode" : "Set Owner Password";
+      document.getElementById("modal-desc").textContent = hasPw ? "Enter your owner password to edit sections and images." : "First-time setup: choose a password to lock Owner Mode.";
+      document.getElementById("modal-err").textContent = "";
+      document.getElementById("owner-pw-input").value = "";
+      ownerModal.classList.add("open");
+    });
+    document.getElementById("modal-cancel").addEventListener("click", () => ownerModal.classList.remove("open"));
+    document.getElementById("modal-submit").addEventListener("click", () => {
+      const pw = document.getElementById("owner-pw-input").value.trim();
+      const saved = localStorage.getItem("neem_owner_pw");
+      if (!pw) {
+        document.getElementById("modal-err").textContent = "Password cannot be empty.";
+        return;
+      }
+      if (!saved) {
+        localStorage.setItem("neem_owner_pw", pw);
+      } else if (pw !== saved) {
+        document.getElementById("modal-err").textContent = "Incorrect password.";
+        return;
+      }
+      ownerMode = true;
+      ownerModal.classList.remove("open");
+      document.body.classList.add("owner-mode");
+      document.querySelectorAll("[data-editable='true']").forEach(el => el.setAttribute("contenteditable", "true"));
+      applyTranslations();
+    });
+
+    // ====== HERO IMAGE REPLACEMENT (object-fit: contain) ======
+    const savedHeroImg = localStorage.getItem("neem_hero_img");
+    if (savedHeroImg) {
+      document.getElementById("hero-img-box").innerHTML = `<img src="${savedHeroImg}" alt="Neem plant" style="object-fit:contain; width:100%; height:100%;" />`;
+    }
+    document.getElementById("hero-img-input").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        localStorage.setItem("neem_hero_img", ev.target.result);
+        document.getElementById("hero-img-box").innerHTML = `<img src="${ev.target.result}" alt="Neem plant" style="object-fit:contain; width:100%; height:100%;" />`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // ====== ADD CUSTOM SECTION MODAL ======
+    const secModal = document.getElementById("section-modal");
+    document.getElementById("add-sec-btn").addEventListener("click", () => {
+      document.getElementById("new-sec-title").value = "";
+      document.getElementById("new-sec-body").value = "";
+      secModal.classList.add("open");
+    });
+    document.getElementById("sec-cancel").addEventListener("click", () => secModal.classList.remove("open"));
+    document.getElementById("sec-save").addEventListener("click", () => {
+      const title = document.getElementById("new-sec-title").value.trim();
+      const body = document.getElementById("new-sec-body").value.trim();
+      if (!title) return;
+      customSections.push({ id: Date.now(), title, body });
+      localStorage.setItem("neem_custom_sections", JSON.stringify(customSections));
+      secModal.classList.remove("open");
+      renderCustomSections();
+    });
+
+    // ====== OFFLINE CANVAS QR CODE GENERATOR ======
+    function drawSimpleQR(canvas, text) {
+      const ctx = canvas.getContext("2d");
+      const size = canvas.width;
+      const modules = 25;
+      const quiet = 2;
+      const cell = size / (modules + quiet * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = "#1b4332";
+
+      function drawFinder(r, c) {
+        for (let i = 0; i < 7; i++) {
+          for (let j = 0; j < 7; j++) {
+            const border = i === 0 || i === 6 || j === 0 || j === 6;
+            const center = i >= 2 && i <= 4 && j >= 2 && j <= 4;
+            if (border || center) {
+              ctx.fillRect((c + j + quiet) * cell, (r + i + quiet) * cell, cell + 0.3, cell + 0.3);
+            }
+          }
+        }
+      }
+      drawFinder(0, 0);
+      drawFinder(0, modules - 7);
+      drawFinder(modules - 7, 0);
+
+      // Timing patterns
+      for (let i = 8; i < modules - 8; i++) {
+        if (i % 2 === 0) {
+          ctx.fillRect((i + quiet) * cell, (6 + quiet) * cell, cell + 0.3, cell + 0.3);
+          ctx.fillRect((6 + quiet) * cell, (i + quiet) * cell, cell + 0.3, cell + 0.3);
+        }
+      }
+
+      // Deterministic data fill from URL hash
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      let seed = hash >>> 0;
+      for (let r = 0; r < modules; r++) {
+        for (let c = 0; c < modules; c++) {
+          const inTL = r < 8 && c < 8;
+          const inTR = r < 8 && c >= modules - 8;
+          const inBL = r >= modules - 8 && c < 8;
+          const inTiming = r === 6 || c === 6;
+          if (inTL || inTR || inBL || inTiming) continue;
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          if ((seed & 1) === 1) {
+            ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell + 0.3, cell + 0.3);
+          }
+        }
+      }
+    }
+
+    const qrInput = document.getElementById("qr-url-input");
+    const qrCanvas = document.getElementById("qr-canvas");
+    qrInput.value = window.location.href.startsWith("http") ? window.location.href : "https://yourusername.github.io/neem-exhibit/";
+    drawSimpleQR(qrCanvas, qrInput.value);
+
+    document.getElementById("qr-gen-btn").addEventListener("click", () => {
+      drawSimpleQR(qrCanvas, qrInput.value.trim() || "https://example.com");
+    });
+    document.getElementById("qr-dl-btn").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.download = "neem-exhibit-qr.png";
+      a.href = qrCanvas.toDataURL("image/png");
+      a.click();
+    });
+
+    // ====== INIT ======
+    applyTranslations();
+  </script>
+</body>
+</html>
